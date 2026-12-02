@@ -1,6 +1,6 @@
 // Service Worker：離線快取（App 外殼＋MediaPipe 程式、WASM、模型）
 // 所有路徑都相對於 sw.js 所在位置，因此可在 GitHub Pages 子路徑（/hand-arcade/）下運作
-const VERSION = 'v1.0.0';
+const VERSION = 'v1.0.1';
 const SHELL_CACHE = `hand-arcade-shell-${VERSION}`;
 const CDN_CACHE = 'hand-arcade-cdn-v1'; // MediaPipe 檔案版本固定，不隨 App 版本清除
 

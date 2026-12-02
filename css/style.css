@@ -370,3 +370,25 @@ button, input, select { font: inherit; color: inherit; }
   .heart { width: 18px; height: 17px; }
   .hud-pause { width: 48px; height: 48px; }
 }
+@media (orientation: landscape) and (max-height: 500px) {
+  .paint-bar { width: 176px; }
+  .pb-group { max-width: 160px; }
+}
+/* 大螢幕：選單置中、卡片更大 */
+@media (min-width: 1100px) and (min-height: 700px) {
+  .scene-menu { justify-content: center; align-items: center; }
+  .scene-menu > * { width: min(1240px, 100%); }
+  .menu-head { position: absolute; top: calc(var(--sat) + var(--pad)); left: calc(var(--sal) + var(--pad)); right: calc(var(--sar) + var(--pad)); width: auto !important; }
+  .game-grid { grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .game-card { min-height: 160px; padding: 22px; }
+  .card-icon { width: 104px; height: 104px; }
+  .gicon { width: 84px; height: 84px; }
+  .card-name { font-size: 26px; }
+  .menu-tip { font-size: 16px; }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  .paint-bar { top: calc(var(--sat) + 68px); gap: 5px; padding: 6px; max-height: calc(100vh - 76px - var(--sat) - var(--sab)); }
+  .paint-bar .pb-group { gap: 4px; }
+  .paint-bar .swatch { width: 30px; height: 30px; border-width: 2px; }
+  .paint-bar .btn-mini { min-height: 36px; min-width: 0; padding: 4px 8px; font-size: 13px; border-radius: 10px; }
+}
