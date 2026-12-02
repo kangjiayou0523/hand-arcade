@@ -1,0 +1,187 @@
+/* =========================================================
+   手勢遊樂場 Hand Arcade — 霓虹電競風 × 深色玻璃質感
+   ========================================================= */
+:root {
+  --cyan: #22e6ff;
+  --pink: #ff3dd8;
+  --green: #3dff8c;
+  --yellow: #ffe14d;
+  --red: #ff4d6a;
+  --bg: #070818;
+  --glass: rgba(18, 20, 48, 0.58);
+  --glass-strong: rgba(14, 16, 40, 0.86);
+  --line: rgba(130, 200, 255, 0.22);
+  --text: #eef4ff;
+  --muted: #9aa6c8;
+  --radius: 20px;
+  --sat: env(safe-area-inset-top, 0px);
+  --sab: env(safe-area-inset-bottom, 0px);
+  --sal: env(safe-area-inset-left, 0px);
+  --sar: env(safe-area-inset-right, 0px);
+  --pad: clamp(12px, 3vmin, 24px);
+  --font: -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", "Heiti TC", system-ui, sans-serif;
+  --font-num: "SF Pro Rounded", "Orbitron", "Segoe UI", -apple-system, system-ui, sans-serif;
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body {
+  margin: 0; height: 100%; overflow: hidden; background: var(--bg); color: var(--text);
+  font-family: var(--font); -webkit-font-smoothing: antialiased; overscroll-behavior: none;
+  touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+}
+button, input, select { font: inherit; color: inherit; }
+
+#app { position: fixed; inset: 0; overflow: hidden; }
+#bg, #cam, #game, #hands { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+#bg { z-index: 0; }
+#cam { z-index: 1; object-fit: cover; transform: scaleX(-1); transition: opacity .4s; pointer-events: none; }
+#game { z-index: 2; pointer-events: none; }
+#screen { position: absolute; inset: 0; z-index: 3; transition: opacity .18s ease; }
+#screen.fade-out { opacity: 0; }
+#hands { z-index: 6; pointer-events: none; }
+#overlay { position: absolute; inset: 0; z-index: 5; pointer-events: none; }
+#overlay > * { pointer-events: auto; }
+#toasts { position: absolute; z-index: 8; top: calc(var(--sat) + 12px); left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; gap: 8px; pointer-events: none; width: min(92vw, 420px); }
+#debug { position: absolute; z-index: 9; left: calc(var(--sal) + 6px); bottom: calc(var(--sab) + 6px); pointer-events: none; max-width: min(96vw, 520px); }
+#debug .dbg-pre { margin: 0; font: 11px/1.35 ui-monospace, Menlo, Consolas, monospace; color: #b6ffcf; background: rgba(0, 0, 0, .6); padding: 6px 8px; border-radius: 8px; border: 1px solid rgba(61, 255, 140, .3); white-space: pre-wrap; }
+#debug .dbg-help { margin-top: 4px; font-size: 10px; color: #cde; background: rgba(0, 0, 0, .5); padding: 3px 8px; border-radius: 6px; }
+.noscript { position: absolute; inset: 0; display: grid; place-items: center; z-index: 10; }
+
+/* ---------- 場景容器 ---------- */
+.scene { position: absolute; inset: 0; padding: calc(var(--sat) + var(--pad)) calc(var(--sar) + var(--pad)) calc(var(--sab) + var(--pad)) calc(var(--sal) + var(--pad)); overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; animation: sceneIn .35s ease both; }
+.scene-center { display: grid; place-items: center; }
+@keyframes sceneIn { from { opacity: 0; transform: translateY(12px) scale(.98); } }
+
+/* ---------- 玻璃面板 ---------- */
+.glass {
+  background: linear-gradient(160deg, rgba(40, 46, 100, .55), rgba(12, 14, 36, .72));
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: 0 10px 40px rgba(0, 0, 0, .45), inset 0 1px 0 rgba(255, 255, 255, .08), 0 0 0 1px rgba(34, 230, 255, .05);
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+}
+.panel { padding: clamp(18px, 4vmin, 32px); width: min(560px, 100%); text-align: center; }
+.panel h2 { margin: .2em 0 .5em; font-size: clamp(22px, 5vmin, 30px); letter-spacing: .04em; }
+.panel p { line-height: 1.65; margin: .4em 0; }
+.muted { color: var(--muted); }
+.small { font-size: 13px; }
+
+/* ---------- 按鈕（含手勢停留倒數圈） ---------- */
+.btn {
+  --c: var(--cyan);
+  position: relative; min-height: 54px; min-width: 54px; padding: 12px 22px; border-radius: 16px;
+  border: 1.5px solid rgba(34, 230, 255, .45); background: rgba(20, 30, 70, .6);
+  color: var(--text); font-weight: 700; font-size: 17px; letter-spacing: .03em; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  transition: transform .15s ease, box-shadow .2s ease, background .2s, border-color .2s;
+  box-shadow: 0 0 0 rgba(34, 230, 255, 0), inset 0 1px 0 rgba(255, 255, 255, .08);
+}
+.btn:hover, .btn.g-hover { transform: translateY(-2px) scale(1.03); border-color: var(--c); box-shadow: 0 0 22px rgba(34, 230, 255, .45), inset 0 0 18px rgba(34, 230, 255, .15); background: rgba(30, 50, 100, .7); }
+.btn:active, .btn.g-press { transform: scale(.96); }
+.btn-primary { --c: var(--pink); border-color: rgba(255, 61, 216, .7); background: linear-gradient(135deg, rgba(255, 61, 216, .35), rgba(34, 230, 255, .25)); text-shadow: 0 0 12px rgba(255, 61, 216, .6); }
+.btn-primary:hover, .btn-primary.g-hover { box-shadow: 0 0 28px rgba(255, 61, 216, .55), inset 0 0 18px rgba(255, 61, 216, .2); }
+.btn-green { --c: var(--green); border-color: rgba(61, 255, 140, .6); }
+.btn-danger { --c: var(--red); border-color: rgba(255, 77, 106, .7); background: rgba(90, 20, 40, .55); }
+.btn-xl { min-height: 68px; padding: 16px 40px; font-size: 21px; border-radius: 22px; }
+.btn-icon { width: 54px; height: 54px; padding: 0; font-size: 22px; border-radius: 50%; }
+.btn-row { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-top: 18px; }
+/* 圓形倒數：手勢指向停留時出現在按鈕右上角 */
+.g-hover::after, [data-dwell].g-hover::after {
+  content: ''; position: absolute; top: -10px; right: -10px; width: 30px; height: 30px; border-radius: 50%;
+  background: conic-gradient(var(--c, #22e6ff) calc(var(--dwell, 0) * 360deg), rgba(255, 255, 255, .15) 0);
+  -webkit-mask: radial-gradient(circle, transparent 8px, #000 9px); mask: radial-gradient(circle, transparent 8px, #000 9px);
+  filter: drop-shadow(0 0 6px var(--c, #22e6ff)); pointer-events: none; z-index: 2;
+}
+.pointer-mode .g-hover::after { display: none; }
+
+/* ---------- 開場 ---------- */
+.scene-splash { display: grid; place-items: center; }
+.splash { position: relative; text-align: center; display: flex; flex-direction: column; align-items: center; gap: clamp(10px, 2.5vmin, 22px); }
+.logo { margin: 0; line-height: 1; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.logo-zh { font-size: clamp(46px, 13vmin, 112px); font-weight: 900; letter-spacing: .06em; display: flex; }
+.logo-zh span {
+  display: inline-block; background: linear-gradient(180deg, #fff 10%, var(--cyan) 55%, var(--pink) 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 0 14px rgba(34, 230, 255, .6)) drop-shadow(0 0 30px rgba(255, 61, 216, .35));
+  animation: letterIn .7s cubic-bezier(.2, 1.6, .4, 1) both, letterFloat 3.2s ease-in-out infinite;
+  animation-delay: calc(var(--i) * .09s), calc(.8s + var(--i) * .15s);
+}
+@keyframes letterIn { from { opacity: 0; transform: translateY(40px) scale(.4) rotate(-12deg); } }
+@keyframes letterFloat { 50% { transform: translateY(-8px); } }
+.logo-en { font-family: var(--font-num); font-size: clamp(16px, 4.2vmin, 30px); font-weight: 800; letter-spacing: .55em; padding-left: .55em; color: var(--cyan); text-shadow: 0 0 12px var(--cyan), 0 0 30px rgba(34, 230, 255, .5); animation: flicker 4s linear infinite; }
+@keyframes flicker { 0%, 19%, 21%, 62%, 64%, 100% { opacity: 1; } 20%, 63% { opacity: .35; } }
+.tagline { color: #c9d3f5; font-size: clamp(14px, 3.4vmin, 19px); margin: 0; }
+.splash-ring { position: absolute; left: 50%; top: 38%; width: min(80vmin, 560px); aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; border: 2px solid rgba(34, 230, 255, .25); box-shadow: 0 0 60px rgba(34, 230, 255, .2), inset 0 0 60px rgba(255, 61, 216, .12); animation: spin 18s linear infinite; pointer-events: none; z-index: -1; border-top-color: var(--pink); }
+.splash-ring.r2 { width: min(62vmin, 440px); animation-duration: 11s; animation-direction: reverse; border-color: rgba(61, 255, 140, .2); border-bottom-color: var(--cyan); }
+@keyframes spin { to { transform: translate(-50%, -50%) rotate(360deg); } }
+.start-btn { animation: pulseBtn 1.8s ease-in-out infinite; }
+@keyframes pulseBtn { 50% { box-shadow: 0 0 36px rgba(255, 61, 216, .7), 0 0 70px rgba(34, 230, 255, .35); } }
+.splash-notes { list-style: none; padding: 0; margin: 4px 0 0; color: var(--muted); font-size: 13px; line-height: 1.9; }
+.debug-tag { color: var(--green); font-size: 13px; margin: 0; }
+
+/* ---------- 載入 ---------- */
+.loader { display: flex; gap: 10px; justify-content: center; margin: 8px 0 4px; }
+.loader i { width: 14px; height: 14px; border-radius: 50%; background: var(--cyan); box-shadow: 0 0 14px var(--cyan); animation: bounce 1s ease-in-out infinite; }
+.loader i:nth-child(2) { animation-delay: .15s; background: var(--pink); box-shadow: 0 0 14px var(--pink); }
+.loader i:nth-child(3) { animation-delay: .3s; background: var(--green); box-shadow: 0 0 14px var(--green); }
+@keyframes bounce { 50% { transform: translateY(-14px); } }
+.load-step { color: var(--cyan); font-weight: 700; }
+
+/* ---------- 錯誤 ---------- */
+.err-icon { font-size: 54px; filter: drop-shadow(0 0 16px rgba(255, 77, 106, .7)); }
+.error-panel { border-color: rgba(255, 77, 106, .45); }
+.help { text-align: left; margin: 12px 0; background: rgba(0, 0, 0, .25); border-radius: 12px; padding: 10px 14px; font-size: 14px; }
+.help summary { cursor: pointer; color: var(--cyan); font-weight: 700; }
+.err-code { margin-top: 14px; }
+
+/* ---------- 沒偵測到手的提示 ---------- */
+.hand-hint { position: absolute; z-index: 7; left: 50%; bottom: calc(var(--sab) + 18%); transform: translateX(-50%); text-align: center; pointer-events: none; animation: sceneIn .4s ease both; }
+.hand-hint p { margin: 8px 0 0; padding: 8px 18px; border-radius: 999px; background: rgba(10, 12, 30, .7); border: 1px solid rgba(34, 230, 255, .4); font-weight: 700; letter-spacing: .08em; box-shadow: 0 0 20px rgba(34, 230, 255, .3); }
+.hint-hand { width: 84px; height: 84px; margin: 0 auto; color: var(--cyan); filter: drop-shadow(0 0 10px var(--cyan)); animation: wave 1.6s ease-in-out infinite; transform-origin: 50% 90%; }
+.hint-hand svg { width: 100%; height: 100%; }
+@keyframes wave { 0%, 100% { transform: translateY(18px) rotate(-14deg); opacity: .6; } 50% { transform: translateY(-6px) rotate(14deg); opacity: 1; } }
+.hand-hint[hidden] { display: none; }
+
+/* ---------- 主選單 ---------- */
+.scene-menu { display: flex; flex-direction: column; gap: clamp(10px, 2vmin, 18px); }
+.menu-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.menu-logo { display: flex; flex-direction: column; line-height: 1.05; }
+.menu-logo b { font-size: clamp(24px, 6vmin, 38px); font-weight: 900; letter-spacing: .06em; background: linear-gradient(90deg, #fff, var(--cyan) 40%, var(--pink)); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 0 10px rgba(34, 230, 255, .5)); }
+.menu-logo small { font-family: var(--font-num); letter-spacing: .5em; color: var(--cyan); font-size: 11px; font-weight: 800; }
+.menu-tools { display: flex; gap: 10px; }
+.badge { position: absolute; bottom: -6px; right: -8px; min-width: 22px; padding: 1px 6px; border-radius: 999px; background: var(--pink); color: #fff; font-size: 11px; font-weight: 800; box-shadow: 0 0 10px var(--pink); }
+.menu-tip { margin: 0; color: var(--muted); font-size: 14px; text-align: center; }
+.mode-note { margin: 0; text-align: center; color: var(--yellow); font-size: 14px; display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; }
+.btn-mini { min-height: 38px; padding: 6px 12px; font-size: 14px; border-radius: 12px; }
+.game-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: clamp(10px, 2vmin, 16px); }
+.game-card {
+  --gc: var(--cyan); position: relative; display: flex; align-items: center; gap: 14px; text-align: left;
+  padding: 14px 16px; min-height: 108px; cursor: pointer; border-radius: 22px; color: var(--text);
+  border: 1.5px solid color-mix(in srgb, var(--gc) 45%, transparent);
+  animation: cardIn .5s cubic-bezier(.2, 1.3, .4, 1) both; animation-delay: calc(var(--i) * .07s);
+  transition: transform .18s ease, box-shadow .2s ease, border-color .2s;
+  overflow: visible;
+}
+.game-card::before { content: ''; position: absolute; inset: 0; border-radius: inherit; background: radial-gradient(120% 90% at 0% 0%, color-mix(in srgb, var(--gc) 22%, transparent), transparent 60%); pointer-events: none; }
+.game-card:hover, .game-card.g-hover { transform: translateY(-3px) scale(1.02); border-color: var(--gc); box-shadow: 0 0 30px color-mix(in srgb, var(--gc) 45%, transparent), inset 0 0 22px color-mix(in srgb, var(--gc) 15%, transparent); }
+.game-card.g-press { transform: scale(.97); }
+.game-card { --c: var(--gc); }
+@keyframes cardIn { from { opacity: 0; transform: translateY(24px) scale(.94); } }
+.card-icon { flex: 0 0 auto; width: 76px; height: 76px; border-radius: 18px; background: rgba(0, 0, 0, .3); display: grid; place-items: center; box-shadow: inset 0 0 18px color-mix(in srgb, var(--gc) 30%, transparent); }
+.gicon { width: 62px; height: 62px; }
+.card-body { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.card-en { font-family: var(--font-num); font-size: 10px; letter-spacing: .3em; color: var(--gc); font-weight: 800; }
+.card-name { font-size: 20px; font-weight: 900; letter-spacing: .03em; }
+.card-how { font-size: 13px; color: #c9d3f5; }
+.card-best { font-size: 13px; color: var(--muted); }
+.card-best b { color: var(--yellow); font-family: var(--font-num); font-size: 15px; text-shadow: 0 0 8px rgba(255, 225, 77, .5); }
+.menu-foot { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; padding-bottom: 6px; }
+@media (orientation: landscape) and (max-height: 500px) {
+  .game-grid { grid-template-columns: repeat(3, 1fr); }
+  .game-card { min-height: 92px; padding: 10px 12px; gap: 10px; }
+  .card-icon { width: 58px; height: 58px; }
+  .gicon { width: 48px; height: 48px; }
+  .card-name { font-size: 17px; }
+  .menu-tip { display: none; }
+}
