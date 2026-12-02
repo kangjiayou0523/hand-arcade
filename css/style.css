@@ -264,3 +264,71 @@ button, input, select { font: inherit; color: inherit; }
   .swatch { width: 34px; height: 34px; }
   .art-thumb { max-height: 26vh; }
 }
+
+/* ---------- 設定 ---------- */
+#overlay .modal-back { z-index: 5; }
+.settings-panel { width: min(640px, 100%); text-align: left; max-height: calc(100vh - 24px - var(--sat) - var(--sab)); max-height: calc(100dvh - 24px - var(--sat) - var(--sab)); }
+.set-head { display: flex; justify-content: space-between; align-items: center; position: sticky; top: -32px; z-index: 2; padding: 4px 0 8px; background: linear-gradient(180deg, rgba(20, 24, 60, .95) 70%, transparent); }
+.set-head h2 { margin: 0; }
+.settings-panel section { margin-top: 14px; padding-top: 6px; border-top: 1px solid rgba(255, 255, 255, .08); }
+.settings-panel h3 { margin: 6px 0 4px; font-size: 13px; letter-spacing: .2em; color: var(--cyan); }
+.set-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 56px; flex-wrap: wrap; }
+.set-row > span { font-weight: 700; }
+.set-note { font-size: 12.5px; color: var(--muted); margin: 2px 0 6px; line-height: 1.6; }
+.seg { display: inline-flex; background: rgba(0, 0, 0, .35); border-radius: 14px; padding: 4px; gap: 4px; border: 1px solid var(--line); }
+.seg-btn { position: relative; min-width: 56px; min-height: 46px; padding: 6px 12px; border: 0; border-radius: 10px; background: transparent; color: var(--muted); font-weight: 800; cursor: pointer; }
+.seg-btn.on { background: linear-gradient(135deg, rgba(34, 230, 255, .35), rgba(255, 61, 216, .3)); color: #fff; box-shadow: 0 0 14px rgba(34, 230, 255, .35); }
+.seg-btn.g-hover { color: #fff; outline: 2px solid var(--cyan); }
+.toggle { position: relative; width: 66px; height: 38px; border-radius: 999px; border: 1.5px solid var(--line); background: rgba(0, 0, 0, .4); cursor: pointer; transition: background .2s; padding: 0; }
+.toggle i { position: absolute; top: 4px; left: 4px; width: 28px; height: 28px; border-radius: 50%; background: #8a93b8; transition: transform .2s, background .2s; }
+.toggle.on { background: rgba(61, 255, 140, .25); border-color: var(--green); box-shadow: 0 0 14px rgba(61, 255, 140, .35); }
+.toggle.on i { transform: translateX(28px); background: var(--green); box-shadow: 0 0 10px var(--green); }
+.toggle.g-hover { outline: 2px solid var(--cyan); }
+.slider { display: flex; align-items: center; gap: 8px; flex: 1 1 240px; justify-content: flex-end; }
+.slider input { flex: 1; min-width: 90px; accent-color: var(--pink); height: 30px; }
+.sl-btn { position: relative; width: 46px; height: 46px; border-radius: 12px; border: 1.5px solid var(--line); background: rgba(20, 30, 70, .6); font-size: 22px; font-weight: 900; cursor: pointer; }
+.sl-btn.g-hover { border-color: var(--cyan); box-shadow: 0 0 14px rgba(34, 230, 255, .5); }
+.sl-val { min-width: 54px; text-align: right; color: var(--yellow); font-size: 14px; }
+.confirm-modal { z-index: 6 !important; }
+
+/* ---------- 手勢教學 ---------- */
+.scene-tutorial { display: flex; flex-direction: column; gap: 14px; }
+.tut-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.tut-steps { display: flex; gap: 6px; flex-wrap: wrap; }
+.tut-steps i { width: 26px; height: 8px; border-radius: 4px; background: rgba(255, 255, 255, .15); transition: background .3s, box-shadow .3s; }
+.tut-steps i.done { background: var(--green); box-shadow: 0 0 8px var(--green); }
+.tut-steps i.cur { background: var(--yellow); box-shadow: 0 0 10px var(--yellow); }
+.tut-card { padding: clamp(16px, 3.5vmin, 26px); width: min(520px, 100%); align-self: center; text-align: center; }
+.tut-card.enter { animation: modalIn .45s cubic-bezier(.2, 1.4, .4, 1) both; }
+.tut-card.ok { border-color: var(--green); box-shadow: 0 0 40px rgba(61, 255, 140, .4); }
+.tut-num { margin: 0; color: var(--cyan); font-size: 13px; letter-spacing: .15em; font-weight: 800; }
+.tut-title { margin: 6px 0; font-size: clamp(26px, 7vmin, 40px); }
+.tut-text { margin: 0 0 12px; color: #d8e0ff; line-height: 1.7; }
+.tut-progress { height: 12px; border-radius: 6px; background: rgba(0, 0, 0, .4); overflow: hidden; border: 1px solid var(--line); }
+.tut-progress b { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--cyan), var(--green)); box-shadow: 0 0 12px var(--green); transition: width .1s linear; }
+.tut-status { min-height: 1.5em; margin: 8px 0 0; }
+.tut-pointer { color: var(--yellow); font-size: 14px; }
+@media (orientation: landscape) and (max-height: 500px) {
+  .tut-card { align-self: flex-start; width: min(440px, 52%); }
+  .tut-title { font-size: 26px; }
+}
+
+/* ---------- 鏡頭校正 ---------- */
+.cal-wrap { display: flex; justify-content: center; }
+.cal-card { padding: clamp(14px, 3vmin, 24px); width: min(520px, 100%); }
+.cal-card h2 { margin: 0 0 4px; text-align: center; }
+.cal-card > p { text-align: center; margin: 0 0 8px; }
+.cal-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; }
+.cal-list li { display: flex; align-items: center; gap: 12px; padding: 10px 12px; background: rgba(0, 0, 0, .25); border-radius: 14px; }
+.cal-ic { font-size: 24px; }
+.cal-list div { flex: 1; display: flex; flex-direction: column; }
+.cal-list small { color: var(--muted); font-size: 13px; }
+.cal-dot { width: 14px; height: 14px; border-radius: 50%; background: #555; flex: none; }
+.cal-dot.ok { background: var(--green); box-shadow: 0 0 10px var(--green); }
+.cal-dot.warn { background: var(--yellow); box-shadow: 0 0 10px var(--yellow); }
+.cal-dot.bad { background: var(--red); box-shadow: 0 0 10px var(--red); }
+@media (orientation: landscape) and (max-height: 500px) {
+  .cal-wrap { justify-content: flex-start; }
+  .cal-card { width: min(420px, 50%); }
+  .cal-list li { padding: 6px 10px; }
+}

@@ -63,6 +63,20 @@ function anchorOf(g, p) {
   return [x / 5, y / 5];
 }
 
+/** 產生某個手勢的 21 點骨架（教學示範與模擬輸入共用） */
+export function buildPose(g, x, y, S, mirror = false, t = 0) {
+  const p = POSES[g] || POSES[G.OPEN];
+  const a = anchorOf(g, p);
+  const sx = mirror ? -1 : 1;
+  // 輕微擺動，讓畫面看起來像真的手
+  const jx = Math.sin(t * 1.7) * 0.6, jy = Math.cos(t * 1.3) * 0.6;
+  const lm = new Array(21);
+  for (let i = 0; i < 21; i++) {
+    lm[i] = { x: x + (p[i][0] - a[0]) * S * sx + jx, y: y + (p[i][1] - a[1]) * S + jy };
+  }
+  return lm;
+}
+
 export const DEBUG_KEYS = {
   '1': G.OPEN, '2': G.FIST, '3': G.PINCH, '4': G.THUMB, '5': G.YA,
   '6': G.OPEN, '7': G.FIST, '8': G.POINT, '0': G.POINT,
@@ -123,18 +137,7 @@ export class SyntheticHands {
     return out;
   }
 
-  _build(g, x, y, S, mirror, t) {
-    const p = POSES[g];
-    const a = anchorOf(g, p);
-    const sx = mirror ? -1 : 1;
-    // 輕微擺動，讓畫面看起來像真的手
-    const jx = Math.sin(t * 1.7) * 0.6, jy = Math.cos(t * 1.3) * 0.6;
-    const lm = new Array(21);
-    for (let i = 0; i < 21; i++) {
-      lm[i] = { x: x + (p[i][0] - a[0]) * S * sx + jx, y: y + (p[i][1] - a[1]) * S + jy };
-    }
-    return lm;
-  }
+  _build(g, x, y, S, mirror, t) { return buildPose(g, x, y, S, mirror, t); }
 
   destroy() { this.ac.abort(); }
 }
