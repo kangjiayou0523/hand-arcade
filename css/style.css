@@ -223,7 +223,8 @@ button, input, select { font: inherit; color: inherit; }
 .result-score { font-family: var(--font-num); font-size: clamp(56px, 16vmin, 96px); font-weight: 900; line-height: 1.1; margin: 6px 0; background: linear-gradient(180deg, #fff, var(--yellow)); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 0 16px rgba(255, 225, 77, .5)); }
 .result-best { margin: 0; color: var(--muted); }
 .result-best b { color: #fff; font-family: var(--font-num); }
-.new-record { display: inline-block; margin-top: 8px; padding: 4px 14px; border-radius: 999px; background: linear-gradient(90deg, var(--pink), var(--yellow)); color: #1a0820; font-weight: 900; animation: pulseBtn 1.2s infinite, countPop .8s both; }
+.new-record { display: inline-block; margin-top: 8px; padding: 4px 14px; border-radius: 999px; background: linear-gradient(90deg, var(--pink), var(--yellow)); color: #1a0820; font-weight: 900; animation: pulseBtn 1.2s infinite, recordIn .6s cubic-bezier(.2, 1.6, .4, 1) both; }
+@keyframes recordIn { from { opacity: 0; transform: scale(2.2) rotate(-8deg); } }
 .result-lines { list-style: none; padding: 0; margin: 14px auto 0; max-width: 340px; text-align: left; }
 .result-lines li { display: flex; justify-content: space-between; padding: 7px 4px; border-bottom: 1px dashed rgba(255, 255, 255, .12); font-size: 15px; }
 .result-lines b { color: var(--cyan); }

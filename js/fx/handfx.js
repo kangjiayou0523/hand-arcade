@@ -67,7 +67,7 @@ export function drawTrail(ctx, input, hand, now, color, boost = 1) {
       const sp = Math.min(1, b.s / Math.min(innerWidth, innerHeight) / 3);
       ctx.strokeStyle = pass === 0 ? color : '#ffffff';
       ctx.globalAlpha = (pass === 0 ? 0.5 : 0.8) * f * glow * (0.4 + sp * 0.6);
-      ctx.lineWidth = (pass === 0 ? baseW * 2.2 : baseW * 0.55) * (0.3 + f * 0.9) * (0.6 + sp * 0.8);
+      ctx.lineWidth = (pass === 0 ? baseW * 1.6 : baseW * 0.5) * (0.3 + f * 0.9) * (0.6 + sp * 0.8);
       ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
     }
   }

@@ -73,7 +73,7 @@ export class BaseGame extends Scene {
     app.audio.music(this.music);
     this.setup(params);
     this._played = false;
-    const intro = this.introHTML();
+    const intro = params.again ? '' : this.introHTML();
     if (intro) this.showIntro(intro);
     else this.startCountdown();
   }
@@ -183,7 +183,7 @@ export class BaseGame extends Scene {
 
   restart() {
     this.app.paused = false;
-    this.app.scenes.go(this.id, this.params);
+    this.app.scenes.go(this.id, { ...this.params, again: true });
   }
 
   toMenu() {
