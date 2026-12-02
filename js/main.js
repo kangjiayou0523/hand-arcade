@@ -1,4 +1,5 @@
 // 手勢遊樂場 Hand Arcade — 主程式
+import './core/polyfill.js';
 import { store } from './systems/storage.js';
 import { Camera, CameraError } from './core/camera.js';
 import { Tracker } from './core/tracker.js';
@@ -47,6 +48,15 @@ const app = {
   synthetic: null,
 };
 window.__app = DEBUG ? app : undefined; // 只在除錯模式暴露，方便自動化測試
+
+// 讀取瀏海／底部手勢列的安全區域（像素）
+const safeProbe = document.createElement('div');
+safeProbe.style.cssText = 'position:fixed;top:0;left:0;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)';
+document.body.appendChild(safeProbe);
+app.safe = () => {
+  const cs = getComputedStyle(safeProbe);
+  return { top: parseFloat(cs.paddingTop) || 0, right: parseFloat(cs.paddingRight) || 0, bottom: parseFloat(cs.paddingBottom) || 0, left: parseFloat(cs.paddingLeft) || 0 };
+};
 
 app.quality = new Quality(app);
 app.bg = new Background(dom.bg);

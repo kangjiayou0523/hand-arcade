@@ -240,3 +240,8 @@ button, input, select { font: inherit; color: inherit; }
   .btn-col { flex-direction: row; flex-wrap: wrap; justify-content: center; }
   .btn-col .btn { width: auto; }
 }
+@media (max-height: 500px), (max-width: 420px) {
+  #debug { max-width: 280px; opacity: .85; }
+  #debug .dbg-pre { font-size: 9.5px; padding: 4px 6px; }
+  #debug .dbg-help { display: none; }
+}
