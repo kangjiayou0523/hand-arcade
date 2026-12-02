@@ -46,7 +46,8 @@ export class SceneManager {
   register(name, factory) { this.factories.set(name, factory); }
 
   async go(name, params = {}) {
-    if (this.busy) return;
+    // 切換中又要求切換：記下最後一個，切換完成後再執行
+    if (this.busy) { this.pending = [name, params]; return; }
     const make = this.factories.get(name);
     if (!make) throw new Error('未知場景：' + name);
     this.busy = true;
@@ -73,13 +74,20 @@ export class SceneManager {
     this.current = scene;
     this.name = name;
     try {
-      await scene.enter(params);
+      // enter 可能是非同步（例如載入畫面等待鏡頭），不阻塞場景切換
+      const r = scene.enter(params);
+      if (r && typeof r.catch === 'function') r.catch((e) => console.error('[scene] 場景執行錯誤', name, e));
     } catch (e) {
       console.error('[scene] 進入場景失敗', name, e);
     }
     screen.classList.remove('fade-out');
     this.busy = false;
     this.app.onSceneChange && this.app.onSceneChange(name, scene);
+    if (this.pending) {
+      const [n, p] = this.pending;
+      this.pending = null;
+      this.go(n, p);
+    }
   }
 
   _dispose(scene) {

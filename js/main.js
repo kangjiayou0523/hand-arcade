@@ -92,8 +92,8 @@ app.scenes.register('paint', S('./games/paint.js', 'PaintGame'));
 app.applySettings = () => {
   const s = store.settings;
   const v = dom.video;
-  v.style.opacity = s.camHidden ? '0' : String(s.camBrightness);
-  v.style.visibility = s.camHidden || app.inputMode !== 'camera' ? 'hidden' : 'visible';
+  // 隱藏鏡頭時用透明度而不是 display/visibility，避免部分瀏覽器（iOS）停止解碼影像
+  v.style.opacity = s.camHidden || app.inputMode !== 'camera' ? '0' : String(s.camBrightness);
   app.input.configure(s);
   app.audio.applyVolumes();
   app.fx.setCap(app.quality.particleCap);

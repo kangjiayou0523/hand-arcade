@@ -361,3 +361,12 @@ button, input, select { font: inherit; color: inherit; }
 .ach b { display: block; }
 .ach small { color: var(--muted); font-size: 13px; }
 .ach em { display: block; font-style: normal; font-size: 11px; color: var(--yellow); margin-top: 2px; }
+@media (max-width: 480px) {
+  .hud { gap: 6px; padding-left: calc(var(--sal) + 8px); padding-right: calc(var(--sar) + 8px); }
+  .hud-left, .hud-right { gap: 6px; }
+  .hud-box { min-width: 58px; padding: 5px 9px 6px; }
+  .hud-box b { font-size: 20px; }
+  .hud-lives { padding: 8px 9px; }
+  .heart { width: 18px; height: 17px; }
+  .hud-pause { width: 48px; height: 48px; }
+}

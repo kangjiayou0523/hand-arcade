@@ -162,7 +162,7 @@ export class FruitGame extends BaseGame {
 
   activeHands() {
     const inp = this.app.input;
-    if (this.dual) return inp.present();
+    if (this.dual || this.app.store.settings.hand === 'both') return inp.present();
     const p = inp.primary();
     return p ? [p] : [];
   }

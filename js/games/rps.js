@@ -159,6 +159,7 @@ export class RpsGame extends BaseGame {
     this.music = 'rps';
     this.tint = [255, 225, 77];
     this.trails = false;
+    this.showElapsed = false;
   }
 
   extraHUD() {

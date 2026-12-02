@@ -47,7 +47,7 @@ export class BaseGame extends Scene {
     app.timeScale = 1;
     this.mount(`
       <div class="game-layer">
-        ${hudHTML({ lives: this.maxLives, time: !!this.timeLimit, extra: this.extraHUD() })}
+        ${hudHTML({ lives: this.maxLives, time: !!this.timeLimit, elapsed: !this.timeLimit && this.showElapsed !== false, extra: this.extraHUD() })}
         <div class="game-dom"></div>
         ${pauseHTML()}
         <div class="result-slot"></div>
@@ -138,6 +138,13 @@ export class BaseGame extends Scene {
           if (left <= 5 && left > 0) this.app.audio.sfx('tick');
         }
         if (this.time >= this.timeLimit) this.finish();
+      } else if (this.hud.time) {
+        // 不限時的遊戲顯示已遊玩時間
+        const sec = Math.floor(this.time);
+        if (sec !== this._lastLeft) {
+          this._lastLeft = sec;
+          this.hud.time.textContent = `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
+        }
       }
     } else if (this.state === 'intro' || this.state === 'over') {
       this.idle && this.idle(dt);

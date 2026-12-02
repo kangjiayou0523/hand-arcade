@@ -74,7 +74,7 @@ export class Camera {
       if (n === 'NotAllowedError' || n === 'SecurityError' || n === 'PermissionDeniedError') code = 'denied';
       else if (n === 'NotFoundError' || n === 'DevicesNotFoundError' || n === 'OverconstrainedError' || n === 'ConstraintNotSatisfiedError') code = 'nodevice';
       else if (n === 'NotReadableError' || n === 'TrackStartError' || n === 'AbortError') code = 'busy';
-      else if (n === 'TypeError') code = 'unsupported';
+      else if (n === 'TypeError' || n === 'NotSupportedError') code = 'unsupported';
       throw new CameraError(code, e);
     }
     this.stream = stream;

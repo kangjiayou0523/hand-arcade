@@ -15,6 +15,21 @@ export const MP_ASSETS = [
   MODEL_URL,
 ];
 
+// MediaPipe 的 WASM 會把一般的 INFO / 警告記錄（glog 格式）從 console.error 印出，
+// 這裡把它們改導到 console.info / console.warn，真正的錯誤仍維持 console.error
+let logFilterInstalled = false;
+function installLogFilter() {
+  if (logFilterInstalled) return;
+  logFilterInstalled = true;
+  const orig = console.error.bind(console);
+  console.error = (...args) => {
+    const m = typeof args[0] === 'string' ? args[0] : '';
+    if (/^INFO:|^I\d{4} /.test(m)) return console.info(...args);
+    if (/^WARNING:|^W\d{4} /.test(m)) return console.warn(...args);
+    return orig(...args);
+  };
+}
+
 function withTimeout(promise, ms, label) {
   let id;
   const t = new Promise((_, rej) => { id = setTimeout(() => rej(new Error(`${label} 逾時`)), ms); });
@@ -39,6 +54,7 @@ export class Tracker {
     if (this.status === 'ready') return Promise.resolve();
     if (this._loading) return this._loading;
     this.status = 'loading';
+    installLogFilter();
     this._loading = (async () => {
       try {
         onStep && onStep('下載手部追蹤程式…');
@@ -109,6 +125,13 @@ export class Tracker {
     }
     const dt = performance.now() - t0;
     this.latency = this.latency ? this.latency * 0.85 + dt * 0.15 : dt;
+    this.count = (this.count || 0) + 1;
+    // GPU 若是軟體模擬（極慢），自動改用 CPU
+    if (this.delegate === 'GPU' && this.count > 3 && this.latency > 220 && !this._triedCPU) {
+      this._triedCPU = true;
+      console.warn('[tracker] GPU 偵測過慢（' + Math.round(this.latency) + 'ms），改用 CPU');
+      this._fallbackToCPU().then(() => { this.latency = 0; this.count = 0; });
+    }
     return res;
   }
 

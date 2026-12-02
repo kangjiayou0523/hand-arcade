@@ -1,12 +1,13 @@
 // 遊戲中 HUD、暫停選單、結算畫面的 DOM 範本
 import { fmt, esc } from './dom.js';
 
-export function hudHTML({ lives = 0, time = false, extra = '' } = {}) {
+export function hudHTML({ lives = 0, time = false, elapsed = false, extra = '' } = {}) {
   return `
     <div class="hud">
       <div class="hud-left">
         <div class="hud-box hud-score"><small>分數</small><b data-hud="score">0</b></div>
-        ${time ? '<div class="hud-box hud-time"><small>時間</small><b data-hud="time">60</b></div>' : ''}
+        ${time ? '<div class="hud-box hud-time"><small>剩餘時間</small><b data-hud="time">60</b></div>' : ''}
+        ${elapsed ? '<div class="hud-box hud-time"><small>時間</small><b data-hud="time">0:00</b></div>' : ''}
         ${extra}
       </div>
       <div class="hud-right">
