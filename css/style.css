@@ -249,3 +249,18 @@ button, input, select { font: inherit; color: inherit; }
 /* ---------- 猜拳觸控按鈕 ---------- */
 .rps-buttons { position: absolute; left: 50%; bottom: calc(var(--sab) + 14px); transform: translateX(-50%); display: flex; gap: 10px; }
 .rps-buttons .btn { padding: 10px 18px; }
+
+/* ---------- 空中畫畫工具列 ---------- */
+.paint-bar { position: absolute; left: 50%; bottom: calc(var(--sab) + 10px); transform: translateX(-50%); display: flex; flex-wrap: wrap; gap: 8px 14px; justify-content: center; align-items: center; padding: 10px 12px; border-radius: 22px; width: max-content; max-width: calc(100vw - 20px - var(--sal) - var(--sar)); }
+.pb-group { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; justify-content: center; }
+.swatch { --c: var(--sw); position: relative; width: 42px; height: 42px; border-radius: 50%; border: 3px solid rgba(255, 255, 255, .25); background: var(--sw); box-shadow: 0 0 12px var(--sw); cursor: pointer; transition: transform .15s; }
+.swatch.on { border-color: #fff; transform: scale(1.12); box-shadow: 0 0 0 3px rgba(0, 0, 0, .4), 0 0 20px var(--sw); }
+.swatch.g-hover { transform: scale(1.18); }
+.brush.on { border-color: var(--yellow); color: var(--yellow); box-shadow: 0 0 14px rgba(255, 225, 77, .4); }
+.art-thumb { display: block; max-width: 100%; max-height: 32vh; margin: 12px auto 0; border-radius: 14px; border: 1px solid var(--line); box-shadow: 0 0 24px rgba(180, 140, 255, .35); }
+@media (orientation: landscape) and (max-height: 500px) {
+  .paint-bar { left: auto; right: calc(var(--sar) + 8px); top: calc(var(--sat) + 74px); bottom: auto; transform: none; flex-direction: column; width: auto; padding: 8px; gap: 6px; max-height: calc(100vh - 90px); overflow-y: auto; }
+  .pb-group { flex-direction: row; max-width: 156px; }
+  .swatch { width: 34px; height: 34px; }
+  .art-thumb { max-height: 26vh; }
+}
