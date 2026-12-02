@@ -126,7 +126,8 @@ app.startCamera = async (onStep) => {
   app.applySettings();
   // 模型就緒後通知 Service Worker 快取 MediaPipe 檔案，之後可離線遊玩
   import('./core/tracker.js').then(({ MP_ASSETS }) => {
-    navigator.serviceWorker?.controller?.postMessage({ type: 'cache-urls', urls: MP_ASSETS });
+    if (!('serviceWorker' in navigator)) return;
+    navigator.serviceWorker.ready.then((reg) => reg.active && reg.active.postMessage({ type: 'cache-urls', urls: MP_ASSETS })).catch(() => {});
   });
 };
 
@@ -136,7 +137,9 @@ app.boot = async () => {
   if (DEBUG && params.get('cam') !== '1') {
     // 除錯模式：用滑鼠與鍵盤模擬手；MediaPipe 仍在背景載入以檢查狀態
     app.useSynthetic('debug');
-    app.tracker.load().catch((e) => console.warn('[debug] MediaPipe 無法載入（不影響模擬輸入）：', e.message || e));
+    app.tracker.load().then(() => {
+      import('./core/tracker.js').then(({ MP_ASSETS }) => navigator.serviceWorker?.ready.then((reg) => reg.active && reg.active.postMessage({ type: 'cache-urls', urls: MP_ASSETS })));
+    }).catch((e) => console.warn('[debug] MediaPipe 無法載入（不影響模擬輸入）：', e.message || e));
     app.afterBoot();
     return;
   }

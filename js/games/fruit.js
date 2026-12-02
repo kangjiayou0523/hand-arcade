@@ -294,9 +294,11 @@ export class FruitGame extends BaseGame {
   }
 
   render(ctx, W, H) {
-    // 果汁漬
+    // 果汁漬（以發光混合，在深色背景上更鮮豔）
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
     for (const s of this.splats) {
-      const a = Math.min(1, s.life / s.max * 1.5) * 0.28;
+      const a = Math.min(1, s.life / s.max * 1.5) * 0.2;
       ctx.globalAlpha = a;
       ctx.fillStyle = s.color;
       ctx.beginPath();
@@ -308,7 +310,7 @@ export class FruitGame extends BaseGame {
       }
       ctx.fill();
     }
-    ctx.globalAlpha = 1;
+    ctx.restore();
 
     // 切開的兩半（切面朝外）
     for (const p of this.halves) {
