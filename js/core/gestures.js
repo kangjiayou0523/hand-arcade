@@ -82,7 +82,7 @@ export function classify(lm, opts = {}) {
     // 拇指是整隻手最高點而且伸直 => 比讚
     let minY = Infinity;
     for (let i = 0; i < 21; i++) if (i !== 4 && i !== 3 && lm[i].y < minY) minY = lm[i].y;
-    const thumbUp = ext[0] && lm[4].y < minY - size * 0.2 && lm[4].y < lm[2].y - size * 0.45;
+    const thumbUp = ext[0] && lm[4].y < minY - size * 0.05 && lm[4].y < lm[2].y - size * 0.4;
     gesture = thumbUp ? G.THUMB : G.FIST;
   } else if (ext[1] && ext[2] && !ext[3] && !ext[4]) {
     gesture = G.YA;

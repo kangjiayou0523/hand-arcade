@@ -31,6 +31,7 @@ class Hand {
     this.pinchPt = { x: 0, y: 0 };
     this.prevTip = { x: 0, y: 0 };    // 上一個繪製幀的指尖
     this.speed = 0;                   // 指尖速度（像素／秒，平滑）
+    this.swiping = false;             // 是否正在揮砍
     this.trail = [];                  // [{x,y,t,s}]
     for (let i = 0; i < TRAIL_LEN; i++) this.trail.push({ x: 0, y: 0, t: -1, s: 0 });
     this.trailHead = 0;
@@ -58,6 +59,7 @@ export class HandInput {
     const beta = 0.012 - s * 0.006;
     for (const h of this.hands) h.filter.configure(minCutoff, beta);
     this.confirmFrames = Math.round(5 - settings.sensitivity * 3); // 5 ~ 2 幀
+    this.swipeThreshold = 2.4 - settings.sensitivity * 1.3;          // 2.4 ~ 1.1 畫面／秒
   }
 
   on(type, fn) {
@@ -189,6 +191,7 @@ export class HandInput {
     h.rawGesture = G.NONE;
     h.stab.reset();
     h.speed = 0;
+    h.swiping = false;
     if (prev !== G.NONE) {
       this.emit('gesture', { hand: h, gesture: G.NONE, prev, t });
       if (prev === G.PINCH) this.emit('pinchend', { hand: h, t });
@@ -218,6 +221,12 @@ export class HandInput {
       if (t - h.appeared < 0.05) { h.prevTip.x = h.tip.x; h.prevTip.y = h.tip.y; }
       const inst = Math.hypot(h.tip.x - h.prevTip.x, h.tip.y - h.prevTip.y) / Math.max(dt, 1e-3);
       h.speed = h.speed * 0.55 + inst * 0.45;
+      // 揮砍判斷：指尖速度超過門檻（每秒幾個畫面短邊），靈敏度越高門檻越低
+      const wasSwiping = h.swiping;
+      h.swiping = h.speed / Math.min(innerWidth, innerHeight) > this.swipeThreshold * (wasSwiping ? 0.7 : 1);
+      if (h.swiping && !wasSwiping) {
+        this.emit('swipe', { hand: h, t, dx: h.tip.x - h.prevTip.x, dy: h.tip.y - h.prevTip.y });
+      }
       const p = h.trail[h.trailHead];
       p.x = h.tip.x; p.y = h.tip.y; p.t = t; p.s = h.speed;
       h.trailHead = (h.trailHead + 1) % TRAIL_LEN;
